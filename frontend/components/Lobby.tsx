@@ -128,10 +128,27 @@ export function Lobby() {
           </div>
         </div>
 
-        <div className="rounded-xl border border-dashed border-white/10 bg-white/[0.02] p-4 text-left opacity-80">
-          <div className="text-sm font-medium">Practice vs bots</div>
-          <div className="mt-1 text-xs text-[#8ea3c2]">Comes online in M4. Will auto-fill seats and start.</div>
-        </div>
+        <PracticeCard
+          address={address}
+          ready={ready}
+          onStatus={setStatus}
+          onCreate={async () => {
+            if (!address || !pc) return null;
+            const hash = await writeContractAsync({
+              ...shatterContract(),
+              functionName: "createGame",
+              args: [BigInt(0)],
+              value: BigInt(0),
+            });
+            await pc.waitForTransactionReceipt({ hash });
+            const nextId = (await pc.readContract({
+              ...shatterContract(),
+              functionName: "nextGameId",
+            })) as bigint;
+            return nextId;
+          }}
+          onRoute={(id) => router.push(`/game/${id.toString()}`)}
+        />
       </div>
 
       {status ? <div className="mt-6 text-xs text-[#a9bcd9]">{status}</div> : null}
@@ -139,6 +156,62 @@ export function Lobby() {
       <p className="mt-10 text-[11px] text-[#5f7496]">
         This project is not audited, endorsed or operated by Zama. Use at your own risk.
       </p>
+    </div>
+  );
+}
+
+function PracticeCard({
+  address,
+  ready,
+  onStatus,
+  onCreate,
+  onRoute,
+}: {
+  address: `0x${string}` | undefined;
+  ready: boolean;
+  onStatus: (s: string | null) => void;
+  onCreate: () => Promise<bigint | null>;
+  onRoute: (id: bigint) => void;
+}) {
+  const [busy, setBusy] = useState(false);
+  async function run() {
+    if (!address) return;
+    setBusy(true);
+    try {
+      onStatus("Creating practice game…");
+      const id = await onCreate();
+      if (!id) return;
+      onStatus("Filling seats with bots…");
+      const res = await fetch("/api/bots/join", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ gameId: id.toString(), count: 3 }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        onStatus(`Bots could not join: ${data.error ?? res.statusText}`);
+      }
+      onRoute(id);
+      onStatus(null);
+    } catch (e) {
+      onStatus(e instanceof Error ? e.message : "practice failed");
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <div className="rounded-xl border border-white/10 bg-white/[0.03] p-4 text-left">
+      <div className="text-sm font-medium">Practice vs bots</div>
+      <div className="mt-1 text-xs text-[#8ea3c2]">
+        Stake 0. We create a game, 3 bots take the teammate seats, start, and advise each row.
+      </div>
+      <button
+        onClick={run}
+        disabled={!address || busy || !ready}
+        className="mt-3 h-10 w-full rounded-md bg-white/10 px-4 text-sm font-medium disabled:opacity-40"
+      >
+        {busy ? "Preparing…" : "Start practice"}
+      </button>
     </div>
   );
 }

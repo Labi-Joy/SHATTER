@@ -64,6 +64,7 @@ export function GameView({ id }: { id: bigint }) {
   useEffect(() => {
     if (!pc) return;
     let stop = false;
+    let lastAdviseKey: string | null = null;
     const tick = async () => {
       try {
         const s = await readSnapshot(pc, id);
@@ -71,6 +72,18 @@ export function GameView({ id }: { id: bigint }) {
         if (s.state === 1 || s.state === 2 || s.state === 3) {
           const a = await readAdviceRow(pc, id, s.currentRow);
           if (!stop) setAdvice(a);
+        }
+        // Trigger bot advice once per row. Idempotent server-side.
+        if (s.state === 1) {
+          const key = `${id.toString()}:${s.currentRow}`;
+          if (lastAdviseKey !== key) {
+            lastAdviseKey = key;
+            fetch("/api/bots/advise", {
+              method: "POST",
+              headers: { "content-type": "application/json" },
+              body: JSON.stringify({ gameId: id.toString() }),
+            }).catch(() => {});
+          }
         }
       } catch (e) {
         if (!stop) setErr(e instanceof Error ? e.message : String(e));
