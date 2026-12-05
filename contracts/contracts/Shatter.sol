@@ -385,69 +385,91 @@ contract Shatter is ZamaEthereumConfig {
         return type(uint8).max;
     }
 
-    // Views
+    // ---------- Views ----------
 
+    /// @notice Seats 0..3 for a game. Seat 0 is the jumper.
     function getPlayers(uint256 gameId) external view returns (address[NUM_SEATS] memory) {
         return _games[gameId].players;
     }
 
+    /// @notice Current state of the game (see the State enum).
     function getState(uint256 gameId) external view returns (State) {
         return _games[gameId].state;
     }
 
+    /// @notice Per-seat stake set at creation, in wei.
     function getStake(uint256 gameId) external view returns (uint256) {
         return _games[gameId].stake;
     }
 
+    /// @notice How many seats are currently filled (1..4).
     function getFilled(uint256 gameId) external view returns (uint8) {
         return _games[gameId].filled;
     }
 
+    /// @notice Current row (0..5) the jumper must cross.
     function getCurrentRow(uint256 gameId) external view returns (uint8) {
         return _games[gameId].currentRow;
     }
 
+    /// @notice Advice from a single seat for a single row.
+    /// @return 0 = left, 1 = right, 2 = not sure, 255 = not submitted.
     function getAdvice(uint256 gameId, uint8 row, uint8 seat) external view returns (uint8) {
         uint8 v = _advice[gameId][row][seat];
         return v == 0 ? type(uint8).max : v - 1;
     }
 
+    /// @notice Encrypted safe-side handle for one row. Only the owning teammate
+    ///         has ACL to decrypt it via the relayer SDK; after accusation or
+    ///         crossing it is also publicly decryptable.
     function getPathHandle(uint256 gameId, uint8 row) external view returns (ebool) {
         return _games[gameId].pathRight[row];
     }
 
+    /// @notice Encrypted "am I the imposter" flag for a seat. Only that seat's
+    ///         player has ACL. Seat 0 is always the zero handle.
     function getImposterFlag(uint256 gameId, uint8 seat) external view returns (ebool) {
         return _games[gameId].isImposter[seat];
     }
 
+    /// @notice Handle of the encrypted "was the last jump safe" boolean.
+    ///         Zero until a jump is submitted; made publicly decryptable by `jump`.
     function getPendingSafeHandle(uint256 gameId) external view returns (bytes32) {
         return _games[gameId].pendingSafeHandle;
     }
 
+    /// @notice Handle of the encrypted imposter seat (euint8 in {1,2,3}).
+    ///         Made publicly decryptable by `_enterReveal` at the end of the round.
     function getImposterSeatHandle(uint256 gameId) external view returns (euint8) {
         return _games[gameId].imposterSeat;
     }
 
+    /// @notice Cleartext safe path per row, populated by `finalize`.
     function getRevealedPath(uint256 gameId) external view returns (bool[NUM_ROWS] memory) {
         return _games[gameId].revealedPath;
     }
 
+    /// @notice Cleartext imposter seat (1..3), populated by `finalize`.
     function getRevealedImposterSeat(uint256 gameId) external view returns (uint8) {
         return _games[gameId].revealedImposterSeat;
     }
 
+    /// @notice Seat the jumper accused (1..3), or 0 if no accusation was made.
     function getAccusedSeat(uint256 gameId) external view returns (uint8) {
         return _games[gameId].accusedSeat;
     }
 
+    /// @notice True once the jumper has crossed every row.
     function isCrossed(uint256 gameId) external view returns (bool) {
         return _games[gameId].crossed;
     }
 
+    /// @notice True once `finalize` has been called successfully.
     function isFinalized(uint256 gameId) external view returns (bool) {
         return _games[gameId].finalized;
     }
 
+    /// @notice Id of the most recently created game. Next id is this + 1.
     function nextGameId() external view returns (uint256) {
         return _nextGameId;
     }

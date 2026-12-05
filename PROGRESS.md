@@ -63,10 +63,10 @@
 - [ ] End-to-end check on a real phone (blocked on Sepolia deploy)
 
 ## M7 — Docs, submission
-- [ ] `README.md` complete (pitch, play, run, addresses, confidentiality table, limitations)
-- [ ] `ARCHITECTURE.md` (state machine + sequence diagrams)
-- [ ] NatSpec on every public contract function
-- [ ] Screenshots / GIF captured
-- [ ] Repo public, git history scanned for leaks
-- [ ] Disclaimer present in README + app footer
+- [x] `README.md` complete (pitch, play, run, addresses, confidentiality table, limitations)
+- [x] `docs/ARCHITECTURE.md` with state machine, row sequence, data flow, bot design diagrams (Mermaid)
+- [x] NatSpec on every public contract function
+- [ ] Screenshots / GIF captured (blocked on Sepolia deploy, placeholder guide in docs/screenshots)
+- [ ] Repo made public before submission, git history scanned for leaks
+- [x] Disclaimer present in README + app footer
 - [ ] Submission form filled before Dec 14 23:59 AOE (target Dec 13)
