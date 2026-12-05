@@ -55,11 +55,12 @@
 - [ ] 60 fps on 390px phone verified (blocked on real-phone session during M6)
 
 ## M6 — Result, Verify, replay, mobile pass
-- [ ] Result overlay + payout summary
-- [ ] Verify panel reads cleartext reveal + tx links
-- [ ] POV replay from events
-- [ ] Error toasts (wrong network, rejected sig, relayer timeout)
-- [ ] Mobile pass at 390x844
+- [x] Result overlay + payout summary + withdraw
+- [x] Verify panel reads cleartext reveal + Etherscan tx links
+- [x] POV replay from JumpResolved events
+- [x] Wrong-network banner with useSwitchChain
+- [x] Mobile pass (44px targets, dvh, safe-area kept from M3)
+- [ ] End-to-end check on a real phone (blocked on Sepolia deploy)
 
 ## M7 — Docs, submission
 - [ ] `README.md` complete (pitch, play, run, addresses, confidentiality table, limitations)
