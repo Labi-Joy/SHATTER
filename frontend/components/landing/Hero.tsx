@@ -19,25 +19,55 @@ export function Hero() {
   }, []);
 
   return (
-    <section className="filmstock relative isolate overflow-hidden" style={{ minHeight: "100dvh" }}>
-      {/* Scene background */}
+    <section
+      className="relative isolate overflow-hidden"
+      style={{ minHeight: "100dvh", background: "#020309" }}
+    >
+      {/* Scene */}
       <div className="absolute inset-0 -z-10">
         <BridgeScene3D quality={quality} />
+        {/* Dark gradient wash for text legibility */}
         <div
           aria-hidden
           className="absolute inset-0"
           style={{
             background:
-              "linear-gradient(180deg, rgba(4,8,18,0.55) 0%, rgba(4,8,18,0.15) 35%, rgba(4,8,18,0.45) 70%, rgba(4,8,18,0.92) 100%)",
+              "linear-gradient(180deg, rgba(2,3,9,0.78) 0%, rgba(2,3,9,0.25) 25%, rgba(2,3,9,0.15) 55%, rgba(2,3,9,0.7) 88%, rgba(2,3,9,0.98) 100%)",
           }}
         />
       </div>
 
-      {/* Top bar */}
-      <header className="absolute inset-x-0 top-0 z-20 flex items-center justify-between px-5 py-4 sm:px-8">
+      {/* Cinematic letterbox — reads as film stock and hides the lower edge of the deck */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-x-0 top-0 z-30 bg-black"
+        style={{ height: "7vh", minHeight: 36, maxHeight: 80 }}
+      />
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-x-0 bottom-0 z-30 bg-black"
+        style={{ height: "9vh", minHeight: 44, maxHeight: 96 }}
+      />
+
+      {/* Film grain / scanline overlay */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 z-20 opacity-[0.14] mix-blend-overlay"
+        style={{
+          backgroundImage:
+            "repeating-linear-gradient(0deg, rgba(255,255,255,0.4) 0, rgba(255,255,255,0.4) 1px, transparent 1px, transparent 3px)",
+        }}
+      />
+
+      {/* Top brand strip */}
+      <header className="absolute inset-x-0 top-0 z-40 flex items-center justify-between px-5 py-5 sm:px-8 sm:py-6">
         <div className="flex items-center gap-2">
-          <span aria-hidden className="inline-block h-1.5 w-1.5 rounded-full bg-[color:var(--green)] shadow-[0_0_12px_rgba(89,255,160,0.9)]" />
-          <span className="font-display text-[13px] font-semibold tracking-[0.22em] text-bone/85">
+          <span
+            aria-hidden
+            className="inline-block h-1.5 w-1.5 rounded-full bg-[color:var(--green)]"
+            style={{ boxShadow: "0 0 14px rgba(89,255,160,0.9)" }}
+          />
+          <span className="font-display text-[12px] font-semibold tracking-[0.3em] text-bone/80">
             SHATTER
           </span>
         </div>
@@ -48,60 +78,51 @@ export function Hero() {
         />
       </header>
 
-      {/* Hero stage */}
-      <div
-        className="relative z-10 flex min-h-[100dvh] flex-col items-center justify-end px-5 pb-[max(140px,22dvh)] pt-24 text-center sm:pb-[max(180px,24dvh)]"
-      >
-        <h1
-          className="hero-title font-display font-semibold text-bone drop-shadow-[0_8px_40px_rgba(0,0,0,0.75)]"
-          style={{
-            fontSize: "clamp(3.4rem, 15vw, 10.5rem)",
-            letterSpacing: "0.04em",
-            lineHeight: 0.9,
-          }}
-        >
-          SHATTER
-        </h1>
+      {/* Hero content */}
+      <div className="relative z-10 flex min-h-[100dvh] flex-col items-center justify-end px-5 pb-[clamp(110px,16dvh,180px)] pt-28 text-center">
+        <TitleCard />
         <p
-          className="hero-sub mt-4 max-w-[26ch] font-display text-bone/90"
+          className="hero-sub mt-5 max-w-[22ch] font-display text-bone/85"
           style={{
-            fontSize: "clamp(1rem, 2.6vw, 1.4rem)",
+            fontSize: "clamp(1rem, 2.4vw, 1.35rem)",
             fontWeight: 500,
-            letterSpacing: "0.01em",
+            letterSpacing: "0.015em",
           }}
         >
           Someone is lying. Choose carefully.
         </p>
 
-        <div className="hero-cta mt-9 flex flex-col items-center gap-4">
+        <div className="hero-cta mt-10 flex flex-col items-center gap-5">
           <button
             onClick={() => setOpen(true)}
-            className="group relative inline-flex h-14 items-center justify-center overflow-hidden rounded-none border border-[color:var(--green)]/50 bg-black/40 px-10 font-display text-[18px] font-semibold tracking-[0.16em] text-[color:var(--green)] backdrop-blur-sm transition hover:border-[color:var(--green)] hover:bg-[color:var(--green)]/10"
-            style={{ boxShadow: "0 0 32px rgba(89,255,160,0.18), inset 0 0 12px rgba(89,255,160,0.08)" }}
+            className="group relative inline-flex h-14 items-center justify-center overflow-hidden border px-12 font-display text-[16px] font-semibold tracking-[0.2em] transition-colors"
+            style={{
+              color: "var(--green)",
+              borderColor: "rgba(89,255,160,0.55)",
+              background: "rgba(0,0,0,0.42)",
+              backdropFilter: "blur(6px)",
+              boxShadow: "0 0 40px rgba(89,255,160,0.22), inset 0 0 20px rgba(89,255,160,0.08)",
+            }}
           >
-            BEGIN THE CROSSING
+            <span className="relative z-10">BEGIN THE CROSSING</span>
             <span
               aria-hidden
-              className="pointer-events-none absolute inset-y-0 left-[-20%] w-10 skew-x-[-22deg] bg-white/15 transition-transform duration-[1200ms] group-hover:translate-x-[520%]"
+              className="pointer-events-none absolute inset-y-0 left-[-20%] w-16 skew-x-[-22deg] bg-white/15 transition-transform duration-[1300ms] group-hover:translate-x-[540%]"
             />
           </button>
-          <div className="text-[13px] text-bone/70">
+          <div className="flex items-center gap-3 text-[12px] uppercase tracking-[0.18em] text-bone/55">
             <button
               type="button"
-              className="underline-offset-4 hover:text-bone hover:underline"
-              onClick={() => {
-                setOpen(true);
-              }}
+              className="transition hover:text-bone"
+              onClick={() => setOpen(true)}
             >
               Join with code
             </button>
-            <span className="mx-3 text-bone/30">/</span>
+            <span aria-hidden className="h-3 w-px bg-bone/25" />
             <button
               type="button"
-              className="underline-offset-4 hover:text-bone hover:underline"
-              onClick={() => {
-                setOpen(true);
-              }}
+              className="transition hover:text-bone"
+              onClick={() => setOpen(true)}
             >
               Practice solo
             </button>
@@ -109,18 +130,55 @@ export function Hero() {
         </div>
       </div>
 
-      {/* Diegetic footer */}
-      <footer className="absolute inset-x-0 bottom-0 z-20 flex items-center justify-between px-5 pb-[max(14px,env(safe-area-inset-bottom))] sm:px-8">
-        <span className="text-[11px] uppercase tracking-[0.22em] text-bone/55">
+      {/* Diegetic footer inside the bottom letterbox */}
+      <div className="absolute inset-x-0 bottom-0 z-40 flex items-end justify-between px-5 pb-[max(10px,env(safe-area-inset-bottom))] sm:px-8" style={{ height: "9vh", minHeight: 44, maxHeight: 96 }}>
+        <span className="pb-2 text-[10px] uppercase tracking-[0.3em] text-bone/55 sm:text-[11px]">
           Built on the Zama Protocol
         </span>
-        <span className="hidden text-[11px] uppercase tracking-[0.22em] text-bone/40 sm:inline">
+        <span className="hidden pb-2 text-[11px] uppercase tracking-[0.3em] text-bone/40 sm:inline">
           Sepolia · Confidential
         </span>
-      </footer>
+      </div>
 
       {open ? <PlaySheet onClose={() => setOpen(false)} /> : null}
     </section>
+  );
+}
+
+// Large wordmark with a subtle diagonal shatter line slicing through it.
+function TitleCard() {
+  return (
+    <div className="relative">
+      <h1
+        className="hero-title font-display font-semibold text-bone"
+        style={{
+          fontSize: "clamp(3.2rem, 15vw, 10.5rem)",
+          letterSpacing: "0.03em",
+          lineHeight: 0.9,
+          textShadow: "0 8px 50px rgba(0,0,0,0.9), 0 2px 0 rgba(255,255,255,0.03)",
+        }}
+      >
+        SHATTER
+      </h1>
+      {/* Shatter diagonal crack across the wordmark */}
+      <svg
+        aria-hidden
+        className="pointer-events-none absolute inset-0 h-full w-full"
+        viewBox="0 0 100 100"
+        preserveAspectRatio="none"
+      >
+        <defs>
+          <linearGradient id="crack" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stopColor="rgba(220,240,255,0)" />
+            <stop offset="0.3" stopColor="rgba(220,240,255,0.65)" />
+            <stop offset="0.5" stopColor="rgba(220,240,255,0.95)" />
+            <stop offset="0.7" stopColor="rgba(220,240,255,0.65)" />
+            <stop offset="1" stopColor="rgba(220,240,255,0)" />
+          </linearGradient>
+        </defs>
+        <path d="M-2 68 L18 56 L30 62 L48 48 L62 60 L80 50 L102 58" stroke="url(#crack)" strokeWidth="0.35" fill="none" />
+      </svg>
+    </div>
   );
 }
 
@@ -158,7 +216,7 @@ function PlaySheet({ onClose }: { onClose: () => void }) {
       return;
     }
     if (!ready) {
-      setStatus("Contract address not set in environment.");
+      setStatus("Contract address not set.");
       return;
     }
     setBusy(true);
@@ -185,7 +243,6 @@ function PlaySheet({ onClose }: { onClose: () => void }) {
         router.push(`/game/${id.toString()}`);
         return;
       }
-
       if (mode === "practice") {
         const id = await createRound("0");
         if (!id) return;
@@ -197,8 +254,6 @@ function PlaySheet({ onClose }: { onClose: () => void }) {
         router.push(`/game/${id.toString()}`);
         return;
       }
-
-      // create
       const id = await createRound(stake);
       if (!id) return;
       router.push(`/game/${id.toString()}`);
@@ -211,12 +266,12 @@ function PlaySheet({ onClose }: { onClose: () => void }) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 backdrop-blur-sm sm:items-center"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-black/75 backdrop-blur-sm sm:items-center"
       onClick={onClose}
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="relative w-full max-w-md border border-white/10 bg-[color:var(--ink-2)] p-6 sm:rounded-none"
+        className="relative w-full max-w-md border border-white/10 bg-[#0a131f] p-6"
         style={{
           paddingBottom: "max(24px, env(safe-area-inset-bottom))",
           boxShadow: "0 -30px 80px rgba(0,0,0,0.6)",
@@ -229,25 +284,26 @@ function PlaySheet({ onClose }: { onClose: () => void }) {
         >
           ✕
         </button>
-        <h2 className="font-display text-[22px] font-semibold tracking-[0.06em]">Begin the crossing</h2>
-        <p className="mt-1 text-[13px] text-bone/60">Pick a mode. Each game is onchain on Sepolia.</p>
+        <h2 className="font-display text-[22px] font-semibold tracking-[0.05em]">Begin the crossing</h2>
+        <p className="mt-1 text-[13px] text-bone/55">Pick a mode. Each round is onchain on Sepolia.</p>
 
         <div className="mt-5 grid grid-cols-3 gap-2 text-[12px]">
           {(
             [
               { key: "practice", label: "Solo vs bots" },
-              { key: "create", label: "Create game" },
+              { key: "create", label: "Create" },
               { key: "join", label: "Join a code" },
             ] as const
           ).map((o) => (
             <button
               key={o.key}
               onClick={() => setMode(o.key)}
-              className={`h-10 border transition ${
+              className="h-10 border transition"
+              style={
                 mode === o.key
-                  ? "border-[color:var(--green)] text-[color:var(--green)]"
-                  : "border-white/10 text-bone/70 hover:border-white/25 hover:text-bone"
-              }`}
+                  ? { borderColor: "var(--green)", color: "var(--green)" }
+                  : { borderColor: "rgba(255,255,255,0.08)", color: "rgba(240,242,245,0.7)" }
+              }
             >
               {o.label}
             </button>
@@ -290,12 +346,19 @@ function PlaySheet({ onClose }: { onClose: () => void }) {
         <button
           onClick={run}
           disabled={busy || isPending}
-          className="mt-6 h-12 w-full border border-[color:var(--green)] bg-[color:var(--green)]/10 font-display text-[15px] font-semibold tracking-[0.16em] text-[color:var(--green)] transition hover:bg-[color:var(--green)]/20 disabled:opacity-40"
+          className="mt-6 h-12 w-full border font-display text-[15px] font-semibold tracking-[0.18em] transition disabled:opacity-40"
+          style={{
+            color: "var(--green)",
+            borderColor: "var(--green)",
+            background: "rgba(89,255,160,0.1)",
+          }}
         >
           {busy || isPending ? "PREPARING…" : mode === "join" ? "TAKE A SEAT" : mode === "practice" ? "START" : "CREATE"}
         </button>
 
-        {status ? <div className="mt-3 border border-amber-400/30 bg-amber-400/5 p-3 text-[12px] text-amber-200">{status}</div> : null}
+        {status ? (
+          <div className="mt-3 border border-amber-400/30 bg-amber-400/5 p-3 text-[12px] text-amber-200">{status}</div>
+        ) : null}
       </div>
     </div>
   );
