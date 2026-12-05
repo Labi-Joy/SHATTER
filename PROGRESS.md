@@ -41,10 +41,10 @@
 - [ ] Real-phone WalletConnect + decrypt check, load time logged in `DECISIONS.md` (blocked on Sepolia deploy)
 
 ## M4 — Bots
-- [ ] `/api/bots/join` idempotent
-- [ ] `/api/bots/advise` idempotent, honest + imposter policies
-- [ ] `scripts/fund-bots.ts`
-- [ ] Solo practice (stake=0) runs full round end-to-end
+- [x] `/api/bots/join` idempotent
+- [x] `/api/bots/advise` idempotent, honest + imposter policies
+- [x] `scripts/fund-bots.ts` (done in M2)
+- [ ] Solo practice (stake=0) runs full round end-to-end (blocked on Sepolia deploy)
 
 ## M5 — JumperView POV
 - [ ] `<BridgeScene>` + `<BridgeRow>` + `<GlassPane>` + HUD
