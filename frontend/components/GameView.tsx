@@ -1,11 +1,13 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { useAccount, usePublicClient, useWalletClient, useWriteContract } from "wagmi";
+import { useAccount, useChainId, usePublicClient, useSwitchChain, useWalletClient, useWriteContract } from "wagmi";
+import { sepolia } from "wagmi/chains";
 import { shatterContract, STATE_NAMES, decodeAdvice, type Advice } from "@/lib/contract";
 import { userDecryptBool } from "@/lib/decrypt";
 import { BrowserProvider } from "ethers";
 import { JumperPOV } from "./JumperPOV";
+import { ResultOverlay } from "./ResultOverlay";
 
 type GameSnapshot = {
   players: readonly `0x${string}`[];
@@ -47,6 +49,8 @@ async function readAdviceRow(pc: NonNullable<ReturnType<typeof usePublicClient>>
 
 export function GameView({ id }: { id: bigint }) {
   const { address } = useAccount();
+  const chainId = useChainId();
+  const { switchChain } = useSwitchChain();
   const pc = usePublicClient();
   const { data: walletClient } = useWalletClient();
   const { writeContractAsync } = useWriteContract();
@@ -107,6 +111,18 @@ export function GameView({ id }: { id: bigint }) {
 
   return (
     <div className="mx-auto flex max-w-2xl flex-col gap-4 p-4 text-sm text-[#eaf1ff]">
+      {chainId !== sepolia.id ? (
+        <div className="flex items-center justify-between rounded-md border border-amber-400/30 bg-amber-400/10 p-3 text-xs text-amber-200">
+          <span>Wrong network. Shatter runs on Sepolia only.</span>
+          <button
+            onClick={() => switchChain({ chainId: sepolia.id })}
+            className="h-9 rounded-md bg-amber-300/20 px-3 text-xs"
+          >
+            Switch to Sepolia
+          </button>
+        </div>
+      ) : null}
+
       <div className="flex flex-wrap items-center gap-2 text-xs">
         <span className="rounded-full border border-white/10 bg-white/5 px-3 py-1">Game #{id.toString()}</span>
         <span className="rounded-full border border-white/10 bg-white/5 px-3 py-1">State: {STATE_NAMES[snap.state] ?? snap.state}</span>
@@ -138,10 +154,13 @@ export function GameView({ id }: { id: bigint }) {
       ) : null}
 
       {snap.state >= 4 ? (
-        <div className="rounded-xl border border-white/10 bg-white/[0.03] p-4 text-sm text-[#a9bcd9]">
-          Round {snap.state === 5 ? "finished" : snap.state === 6 ? "aborted" : "awaiting reveal"}. The Verify panel and POV
-          replay land in M6.
-        </div>
+        <ResultOverlay
+          id={id}
+          state={snap.state}
+          crossed={snap.crossed}
+          accusedSeat={snap.accusedSeat}
+          players={snap.players}
+        />
       ) : null}
 
       {err ? <div className="rounded-md border border-red-400/30 bg-red-400/10 p-2 text-xs text-red-200">{err}</div> : null}
