@@ -1,0 +1,71 @@
+# Shatter — Progress
+
+> One checkbox per sub-task. Update at the end of every milestone, then post a 5-line report.
+
+## M0 — Repo, template, config, docs, keys
+- [x] `SPEC.md` + `CLAUDE.md` saved at repo root
+- [x] Mobile-first addendum added to SPEC §7
+- [x] Submission checklist updated (public repo, disclaimer, naming, email match)
+- [x] `STACK.md` written
+- [x] `fhevm-hardhat-template` cloned into `contracts/` (template v0.4.1)
+- [x] Next.js scaffolded into `frontend/` (Next 16.4.6, React 19.3, Tailwind 4, pnpm)
+- [x] `.gitignore` + `.env.example` + `.env` with fresh keys
+- [ ] `DECISIONS.md` started (Zama API deltas + stack choices)
+- [ ] `contracts/` npm install clean
+- [ ] `frontend/` pnpm install clean
+- [ ] Dev server starts, root page loads at localhost
+- [ ] Git initialised, private `Labi-Joy/shatter` repo pushed
+- [ ] 5-line report + wait for "go M1"
+
+## M1 — Contract core (create / join / start, randomness, ACL)
+- [ ] `Shatter.sol` skeleton + states + events
+- [ ] `createGame` + `joinGame` + stake accounting
+- [ ] `startGame`: encrypted `pathRight[6]`, `imposterSeat`, `isImposter[s]`
+- [ ] ACL grants: per-seat row ownership, per-seat imposter flag, nothing to seat 0
+- [ ] Tests 1–3 pass (create/join/start, ACL, imposter distribution)
+
+## M2 — Gameplay + payouts + Sepolia
+- [ ] `submitAdvice`, `jump`, `resolveJump`
+- [ ] `accuse`, `finalize`, `withdraw`, `abort`, `skipAccusation`
+- [ ] Payout math (jumper crosses / falls+correct / falls+wrong) with dust
+- [ ] Tests 4–10 pass
+- [ ] Deployed + verified on Sepolia
+- [ ] Scripted full round passes on Sepolia
+
+## M3 — Frontend base
+- [ ] wagmi + viem + RainbowKit wallet connect (Sepolia)
+- [ ] Lobby (3 modes)
+- [ ] Contract client + event hydration + 3s polling fallback
+- [ ] Relayer SDK decrypt helper (lazy-loaded, one signature per session)
+- [ ] TeammateView plain UI playable end-to-end
+- [ ] Real-phone WalletConnect + decrypt check, load time logged in `DECISIONS.md`
+
+## M4 — Bots
+- [ ] `/api/bots/join` idempotent
+- [ ] `/api/bots/advise` idempotent, honest + imposter policies
+- [ ] `scripts/fund-bots.ts`
+- [ ] Solo practice (stake=0) runs full round end-to-end
+
+## M5 — JumperView POV
+- [ ] `<BridgeScene>` + `<BridgeRow>` + `<GlassPane>` + HUD
+- [ ] Pane states (idle, hover, selected, deciding, safe, shatter)
+- [ ] Camera moves (step, fall, win, intro)
+- [ ] Audio wired (CC0 only) + mute toggle
+- [ ] `prefers-reduced-motion` fallback + low-end device shard reduction
+- [ ] 60 fps on 390px phone verified
+
+## M6 — Result, Verify, replay, mobile pass
+- [ ] Result overlay + payout summary
+- [ ] Verify panel reads cleartext reveal + tx links
+- [ ] POV replay from events
+- [ ] Error toasts (wrong network, rejected sig, relayer timeout)
+- [ ] Mobile pass at 390x844
+
+## M7 — Docs, submission
+- [ ] `README.md` complete (pitch, play, run, addresses, confidentiality table, limitations)
+- [ ] `ARCHITECTURE.md` (state machine + sequence diagrams)
+- [ ] NatSpec on every public contract function
+- [ ] Screenshots / GIF captured
+- [ ] Repo public, git history scanned for leaks
+- [ ] Disclaimer present in README + app footer
+- [ ] Submission form filled before Dec 14 23:59 AOE (target Dec 13)
