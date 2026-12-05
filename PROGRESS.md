@@ -33,12 +33,12 @@
 - [ ] Scripted full round passes on Sepolia (blocked on deploy)
 
 ## M3 — Frontend base
-- [ ] wagmi + viem + RainbowKit wallet connect (Sepolia)
-- [ ] Lobby (3 modes)
-- [ ] Contract client + event hydration + 3s polling fallback
-- [ ] Relayer SDK decrypt helper (lazy-loaded, one signature per session)
-- [ ] TeammateView plain UI playable end-to-end
-- [ ] Real-phone WalletConnect + decrypt check, load time logged in `DECISIONS.md`
+- [x] wagmi + viem + RainbowKit wallet connect (Sepolia)
+- [x] Lobby (create / join; practice stub until M4)
+- [x] Contract client + 3s polling snapshot (event watch planned for M5)
+- [x] Relayer SDK decrypt helper (lazy-loaded, one signature per session)
+- [x] TeammateView plain UI with peek + role reveal + advice
+- [ ] Real-phone WalletConnect + decrypt check, load time logged in `DECISIONS.md` (blocked on Sepolia deploy)
 
 ## M4 — Bots
 - [ ] `/api/bots/join` idempotent
