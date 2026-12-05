@@ -47,12 +47,12 @@
 - [ ] Solo practice (stake=0) runs full round end-to-end (blocked on Sepolia deploy)
 
 ## M5 — JumperView POV
-- [ ] `<BridgeScene>` + `<BridgeRow>` + `<GlassPane>` + HUD
-- [ ] Pane states (idle, hover, selected, deciding, safe, shatter)
-- [ ] Camera moves (step, fall, win, intro)
-- [ ] Audio wired (CC0 only) + mute toggle
-- [ ] `prefers-reduced-motion` fallback + low-end device shard reduction
-- [ ] 60 fps on 390px phone verified
+- [x] `<BridgeScene>` + `<BridgeRow>` + `<GlassPane>` + HUD
+- [x] Pane states (idle, selected, deciding, safe, shatter)
+- [x] Camera moves (stepped, fall, win); intro transition folded into initial state
+- [x] Audio wired (CC0 slots, silent no-op if missing) + mute toggle in localStorage
+- [x] `prefers-reduced-motion` fallback + low-end shard reduction
+- [ ] 60 fps on 390px phone verified (blocked on real-phone session during M6)
 
 ## M6 — Result, Verify, replay, mobile pass
 - [ ] Result overlay + payout summary
