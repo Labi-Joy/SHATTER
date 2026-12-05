@@ -25,12 +25,12 @@
 - [x] Tests 1–3 pass (create/join/start, ACL, imposter distribution)
 
 ## M2 — Gameplay + payouts + Sepolia
-- [ ] `submitAdvice`, `jump`, `resolveJump`
-- [ ] `accuse`, `finalize`, `withdraw`, `abort`, `skipAccusation`
-- [ ] Payout math (jumper crosses / falls+correct / falls+wrong) with dust
-- [ ] Tests 4–10 pass
-- [ ] Deployed + verified on Sepolia
-- [ ] Scripted full round passes on Sepolia
+- [x] `submitAdvice`, `jump`, `resolveJump`
+- [x] `accuse`, `finalize`, `withdraw`, `abort`, `skipAccusation`
+- [x] Payout math (jumper crosses / falls+correct / falls+wrong) with dust
+- [x] Tests 4–10 pass (10 of 10)
+- [ ] Deployed + verified on Sepolia (blocked on user: fund deployer + fill env)
+- [ ] Scripted full round passes on Sepolia (blocked on deploy)
 
 ## M3 — Frontend base
 - [ ] wagmi + viem + RainbowKit wallet connect (Sepolia)
