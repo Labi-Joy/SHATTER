@@ -18,11 +18,11 @@
 - [ ] 5-line report + wait for "go M1"
 
 ## M1 — Contract core (create / join / start, randomness, ACL)
-- [ ] `Shatter.sol` skeleton + states + events
-- [ ] `createGame` + `joinGame` + stake accounting
-- [ ] `startGame`: encrypted `pathRight[6]`, `imposterSeat`, `isImposter[s]`
-- [ ] ACL grants: per-seat row ownership, per-seat imposter flag, nothing to seat 0
-- [ ] Tests 1–3 pass (create/join/start, ACL, imposter distribution)
+- [x] `Shatter.sol` skeleton + states + events
+- [x] `createGame` + `joinGame` + stake accounting
+- [x] `startGame`: encrypted `pathRight[6]`, `imposterSeat`, `isImposter[s]`
+- [x] ACL grants: per-seat row ownership, per-seat imposter flag, nothing to seat 0
+- [x] Tests 1–3 pass (create/join/start, ACL, imposter distribution)
 
 ## M2 — Gameplay + payouts + Sepolia
 - [ ] `submitAdvice`, `jump`, `resolveJump`
