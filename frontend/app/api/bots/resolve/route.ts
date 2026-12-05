@@ -32,9 +32,11 @@ export async function POST(req: Request) {
           decryptionProof: `0x${string}`;
         }>;
       }>;
-      SepoliaConfig: unknown;
+      SepoliaConfig: Record<string, unknown>;
     };
-    const inst = await mod.createInstance(mod.SepoliaConfig);
+    const cfg = { ...(mod.SepoliaConfig as Record<string, unknown>) };
+    cfg.network = process.env.SEPOLIA_RPC_URL || `https://sepolia.infura.io/v3/${process.env.INFURA_API_KEY ?? ""}`;
+    const inst = await mod.createInstance(cfg);
     const res = await inst.publicDecrypt([handle]);
 
     const wc = botWallet(1);

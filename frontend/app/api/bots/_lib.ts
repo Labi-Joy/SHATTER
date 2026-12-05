@@ -69,9 +69,11 @@ async function getInstance(): Promise<RelayerInstance> {
     instancePromise = (async () => {
       const mod = (await import("@zama-fhe/relayer-sdk/node")) as unknown as {
         createInstance: (cfg: unknown) => Promise<RelayerInstance>;
-        SepoliaConfig: unknown;
+        SepoliaConfig: Record<string, unknown>;
       };
-      return mod.createInstance(mod.SepoliaConfig);
+      const base = { ...(mod.SepoliaConfig as Record<string, unknown>) };
+      base.network = RPC_URL;
+      return mod.createInstance(base);
     })();
   }
   return instancePromise;

@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useWriteContract } from "wagmi";
+import { usePublicClient, useWriteContract } from "wagmi";
 import { BridgeScene } from "./pov/BridgeScene";
 import { shatterContract } from "@/lib/contract";
 
@@ -24,6 +24,7 @@ type Props = {
 type SceneMode = "ready" | "deciding" | "safe" | "shatter" | "crossed" | "idle";
 
 export function JumperPOV({ id, snap, advice }: Props) {
+  const pc = usePublicClient();
   const { writeContractAsync } = useWriteContract();
   const [mode, setMode] = useState<SceneMode>("idle");
   const [lastSide, setLastSide] = useState<0 | 1 | null>(null);
