@@ -5,6 +5,7 @@ import { useAccount, usePublicClient, useWalletClient, useWriteContract } from "
 import { shatterContract, STATE_NAMES, decodeAdvice, type Advice } from "@/lib/contract";
 import { userDecryptBool } from "@/lib/decrypt";
 import { BrowserProvider } from "ethers";
+import { JumperPOV } from "./JumperPOV";
 
 type GameSnapshot = {
   players: readonly `0x${string}`[];
@@ -132,9 +133,7 @@ export function GameView({ id }: { id: bigint }) {
               walletAddress={walletClient?.account?.address as `0x${string}` | undefined}
             />
           ) : null}
-          {role === "jumper" ? (
-            <JumperPlain id={id} snap={snap} advice={advice} writeContractAsync={writeContractAsync} />
-          ) : null}
+          {role === "jumper" ? <JumperPOV id={id} snap={snap} advice={advice} /> : null}
         </>
       ) : null}
 
@@ -358,101 +357,3 @@ function TeammatePanel({
   );
 }
 
-function JumperPlain({
-  id,
-  snap,
-  advice,
-  writeContractAsync,
-}: {
-  id: bigint;
-  snap: GameSnapshot;
-  advice: Record<number, Advice>;
-  writeContractAsync: ReturnType<typeof useWriteContract>["writeContractAsync"];
-}) {
-  const [status, setStatus] = useState<string | null>(null);
-
-  async function doJump(side: 0 | 1) {
-    try {
-      setStatus("Jumping…");
-      await writeContractAsync({
-        ...shatterContract(),
-        functionName: "jump",
-        args: [id, side],
-      });
-      setStatus("Waiting for resolution. The glass is deciding…");
-    } catch (e) {
-      setStatus(e instanceof Error ? e.message : "jump failed");
-    }
-  }
-
-  async function doAccuse(seat: number) {
-    try {
-      setStatus(`Accusing seat ${seat}…`);
-      await writeContractAsync({
-        ...shatterContract(),
-        functionName: "accuse",
-        args: [id, seat],
-      });
-      setStatus(null);
-    } catch (e) {
-      setStatus(e instanceof Error ? e.message : "accuse failed");
-    }
-  }
-
-  return (
-    <div className="rounded-xl border border-white/10 bg-white/[0.03] p-4">
-      <div className="text-sm font-medium">You are the jumper</div>
-      <div className="mt-1 text-xs text-[#8ea3c2]">
-        Plain view for M3; cinematic POV ships in M5.
-      </div>
-
-      <div className="mt-4 rounded-md border border-white/10 bg-black/30 p-3">
-        <div className="text-xs text-[#a9bcd9]">Row {snap.currentRow + 1} advice</div>
-        <ul className="mt-2 space-y-1 text-sm">
-          {[1, 2, 3].map((s) => (
-            <li key={s} className="flex items-center justify-between font-mono text-xs">
-              <span>seat #{s}</span>
-              <span>{advice[s] ?? "(waiting)"}</span>
-            </li>
-          ))}
-        </ul>
-      </div>
-
-      {snap.state === 1 ? (
-        <div className="mt-4 grid grid-cols-2 gap-2">
-          <button onClick={() => doJump(0)} className="h-12 rounded-md bg-white/10 text-sm">
-            Jump LEFT
-          </button>
-          <button onClick={() => doJump(1)} className="h-12 rounded-md bg-[#7fd3e8] text-sm font-medium text-[#04060e]">
-            Jump RIGHT
-          </button>
-        </div>
-      ) : null}
-
-      {snap.state === 2 ? (
-        <div className="mt-4 rounded-md border border-amber-400/30 bg-amber-400/10 p-3 text-xs text-amber-200">
-          Waiting for the result of your jump. Anyone can call resolveJump to publish the cleartext.
-        </div>
-      ) : null}
-
-      {snap.state === 3 ? (
-        <div className="mt-4">
-          <div className="text-xs text-amber-200">You fell. Accuse an imposter (seat 1-3):</div>
-          <div className="mt-2 grid grid-cols-3 gap-2">
-            {[1, 2, 3].map((s) => (
-              <button
-                key={s}
-                onClick={() => doAccuse(s)}
-                className="h-11 rounded-md bg-white/10 text-sm"
-              >
-                Accuse #{s}
-              </button>
-            ))}
-          </div>
-        </div>
-      ) : null}
-
-      {status ? <div className="mt-3 text-[11px] text-[#a9bcd9]">{status}</div> : null}
-    </div>
-  );
-}
