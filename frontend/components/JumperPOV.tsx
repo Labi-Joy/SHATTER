@@ -1,8 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { usePublicClient, useWriteContract } from "wagmi";
-import { encodeAbiParameters } from "viem";
+import { useWriteContract } from "wagmi";
 import { BridgeScene } from "./pov/BridgeScene";
 import { shatterContract } from "@/lib/contract";
 
@@ -25,7 +24,6 @@ type Props = {
 type SceneMode = "ready" | "deciding" | "safe" | "shatter" | "crossed" | "idle";
 
 export function JumperPOV({ id, snap, advice }: Props) {
-  const pc = usePublicClient();
   const { writeContractAsync } = useWriteContract();
   const [mode, setMode] = useState<SceneMode>("idle");
   const [lastSide, setLastSide] = useState<0 | 1 | null>(null);
@@ -43,56 +41,25 @@ export function JumperPOV({ id, snap, advice }: Props) {
     else if (snap.state >= 4 && snap.crossed) setMode("crossed");
   }, [snap.state, snap.crossed]);
 
-  // Auto-resolve pending jumps by fetching the public cleartext and
-  // calling resolveJump. Non-blocking; the contract is idempotent on retries
-  // via its state check.
+  // A bot wallet calls resolveJump server-side so the human jumper never has
+  // to sign the "did it shatter?" bookkeeping transaction. Idempotent.
   const resolvingRef = useRef<string | null>(null);
-  const autoResolve = useCallback(async () => {
-    if (!pc || snap.state !== 2) return;
+  useEffect(() => {
+    if (snap.state !== 2) return;
     const key = `${id.toString()}:${snap.currentRow}`;
     if (resolvingRef.current === key) return;
     resolvingRef.current = key;
-    try {
-      const handle = (await pc.readContract({
-        ...shatterContract(),
-        functionName: "getPendingSafeHandle",
-        args: [id],
-      })) as `0x${string}`;
-
-      // Lazy-load the relayer SDK (shared with user-decrypt path).
-      const mod = (await import("@zama-fhe/relayer-sdk/web")) as unknown as {
-        initSDK: () => Promise<void>;
-        createInstance: (cfg: unknown) => Promise<{
-          publicDecrypt: (h: string[]) => Promise<Record<string, boolean | bigint | string>>;
-        }>;
-        SepoliaConfig: unknown;
-      };
-      await mod.initSDK();
-      const inst = await mod.createInstance(mod.SepoliaConfig);
-      // Note: publicDecrypt in the SDK may return just values; the KMS proof
-      // must come from the same call shape. If your deployed SDK version
-      // changes this signature, adapt here.
-      const res = (await (inst as unknown as {
-        publicDecrypt: (h: string[]) => Promise<{
-          abiEncodedClearValues: `0x${string}`;
-          decryptionProof: `0x${string}`;
-        }>;
-      }).publicDecrypt([handle]));
-
-      const cleartexts = res.abiEncodedClearValues ?? encodeAbiParameters([{ type: "bool" }], [true]);
-      await writeContractAsync({
-        ...shatterContract(),
-        functionName: "resolveJump",
-        args: [id, cleartexts, res.decryptionProof],
-      });
-    } catch (e) {
-      setStatus(e instanceof Error ? e.message : "resolve failed");
-    }
-  }, [id, pc, snap.state, snap.currentRow, writeContractAsync]);
-
-  useEffect(() => {
-    if (snap.state === 2) autoResolve();
-  }, [snap.state, autoResolve]);
+    fetch("/api/bots/resolve", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ gameId: id.toString() }),
+    })
+      .then((r) => r.json())
+      .then((j) => {
+        if (!j.ok) setStatus(j.error ?? "resolve failed");
+      })
+      .catch((e) => setStatus(e instanceof Error ? e.message : String(e)));
+  }, [snap.state, snap.currentRow, id]);
 
   const onPickSide = useCallback(
     async (side: 0 | 1) => {
@@ -132,6 +99,10 @@ export function JumperPOV({ id, snap, advice }: Props) {
 
   return (
     <div className="flex flex-col gap-4">
+      <div className="rounded-md border border-white/10 bg-white/[0.03] px-3 py-2 text-[11px] text-[#a9bcd9]">
+        You're playing on Sepolia. One signature per row: pick a pane, tap <b>Jump</b>, approve in your wallet. The rest (bot
+        advice, resolving the jump) happens automatically.
+      </div>
       <BridgeScene
         row={snap.currentRow}
         mode={mode}

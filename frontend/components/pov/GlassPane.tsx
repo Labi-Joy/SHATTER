@@ -55,7 +55,7 @@ export function GlassPane({ side, state, onTap, disabled, reducedMotion, shardCo
       onClick={onTap}
       disabled={disabled}
       aria-label={`${side} pane`}
-      className="relative h-[120px] w-[130px] touch-manipulation rounded-md outline-none focus-visible:ring-2 focus-visible:ring-[#7fd3e8] disabled:cursor-not-allowed"
+      className="relative h-[170px] w-[150px] touch-manipulation rounded-md outline-none focus-visible:ring-2 focus-visible:ring-[#7fd3e8] disabled:cursor-not-allowed"
     >
       <motion.div
         variants={idleVariants}

@@ -1,22 +1,16 @@
 "use client";
 
-import { motion, useReducedMotion, type Variants } from "framer-motion";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { motion, useReducedMotion, AnimatePresence } from "framer-motion";
+import { useEffect, useRef, useState } from "react";
 import confetti from "canvas-confetti";
 import { GlassPane, type PaneState } from "./GlassPane";
 import { play, stop, stopAll, unlockAudio, readMutePref, setMutePref } from "@/lib/audio";
 
-type SceneMode =
-  | { kind: "ready"; row: number } // waiting for jumper to pick a side
-  | { kind: "deciding"; row: number; side: 0 | 1 } // jump submitted, awaiting result
-  | { kind: "safe"; row: number; side: 0 | 1 } // result safe, about to advance
-  | { kind: "shatter"; row: number; side: 0 | 1 } // fell on this row
-  | { kind: "crossed" } // all 6 rows safe
-  | { kind: "idle" }; // not jumping yet
+type SceneModeKind = "idle" | "ready" | "deciding" | "safe" | "shatter" | "crossed";
 
 type Props = {
   row: number;
-  mode: SceneMode["kind"];
+  mode: SceneModeKind;
   lastSide: 0 | 1 | null;
   canJump: boolean;
   onPickSide: (side: 0 | 1) => void;
@@ -26,14 +20,14 @@ export function BridgeScene({ row, mode, lastSide, canJump, onPickSide }: Props)
   const reduced = !!useReducedMotion();
   const [selected, setSelected] = useState<0 | 1 | null>(null);
   const [muted, setMuted] = useState(false);
-  const sceneRef = useRef<HTMLDivElement | null>(null);
   const shardCount = useLowEndShardCount();
+  const unlockRef = useRef(false);
 
   useEffect(() => {
     setMuted(readMutePref());
   }, []);
 
-  // Audio state machine
+  // Audio reactions
   useEffect(() => {
     if (!unlockRef.current) return;
     if (mode === "deciding") {
@@ -46,27 +40,20 @@ export function BridgeScene({ row, mode, lastSide, canJump, onPickSide }: Props)
       stop("heartbeat");
       play("shatter");
       play("wind");
-      if (navigator.vibrate) navigator.vibrate([30, 40, 80]);
+      if (typeof navigator !== "undefined" && navigator.vibrate) navigator.vibrate([30, 40, 80]);
     }
-    if (mode === "safe") {
-      play("safe");
-    }
+    if (mode === "safe") play("safe");
     if (mode === "crossed") {
       play("win");
-      if (!reduced) {
-        confetti({ particleCount: 110, spread: 70, startVelocity: 35, origin: { y: 0.6 } });
-      }
+      if (!reduced) confetti({ particleCount: 110, spread: 70, startVelocity: 35, origin: { y: 0.6 } });
     }
-    // keep ambient creak during gameplay
     if (mode === "ready" || mode === "deciding") play("creak");
-    else if (mode === "crossed" || mode === "shatter") stop("creak");
-    return () => {};
+    else stop("creak");
   }, [mode, reduced]);
 
   useEffect(() => () => stopAll(), []);
 
   // Unlock audio on first interaction
-  const unlockRef = useRef(false);
   useEffect(() => {
     const unlock = async () => {
       await unlockAudio();
@@ -82,7 +69,7 @@ export function BridgeScene({ row, mode, lastSide, canJump, onPickSide }: Props)
     };
   }, []);
 
-  // Clear selection when row changes
+  // Reset selection when row changes
   useEffect(() => setSelected(null), [row]);
 
   function paneState(side: 0 | 1): PaneState {
@@ -94,7 +81,7 @@ export function BridgeScene({ row, mode, lastSide, canJump, onPickSide }: Props)
   }
 
   function pick(side: 0 | 1) {
-    if (!canJump) return;
+    if (!canJump || mode !== "ready") return;
     setSelected(side);
     play("click");
   }
@@ -104,181 +91,93 @@ export function BridgeScene({ row, mode, lastSide, canJump, onPickSide }: Props)
     onPickSide(selected);
   }
 
-  const cameraVariants: Variants = useMemo(
-    () => ({
-      idle: { translateZ: 0, scale: 1, filter: "blur(0px)" },
-      stepped: (r: number) => ({
-        translateZ: r * 120,
-        scale: 1,
-        filter: "blur(0px)",
-        transition: { type: "spring", stiffness: 90, damping: 14 },
-      }),
-      fall: {
-        translateZ: 0,
-        translateY: -200,
-        scale: 1.25,
-        filter: "blur(6px)",
-        transition: { duration: 2, ease: "easeIn" },
-      },
-      win: {
-        translateZ: (6 + 1) * 120,
-        scale: 1.05,
-        filter: "blur(0px)",
-        transition: { duration: 1.2, ease: "easeOut" },
-      },
-    }),
-    [],
-  );
-
-  const cameraKey: keyof typeof cameraVariants =
-    mode === "shatter" ? "fall" : mode === "crossed" ? "win" : "stepped";
-
   return (
-    <div className="relative mx-auto flex h-[min(74dvh,640px)] w-full max-w-md flex-col overflow-hidden rounded-2xl border border-white/5 bg-[#04060e]" style={{ perspective: "800px", perspectiveOrigin: "50% 35%" }}>
-      <SceneHUD row={row} muted={muted} onToggleMute={() => {
-        const next = !muted;
-        setMuted(next);
-        setMutePref(next);
-      }} />
-
-      {!reduced ? <AmbientStars /> : null}
-
-      <motion.div
-        ref={sceneRef}
-        variants={cameraVariants}
-        animate={cameraKey}
-        custom={row}
-        initial="idle"
-        style={{
-          transform: "rotateX(58deg)",
-          transformStyle: "preserve-3d",
-          willChange: "transform, filter",
+    <div
+      className="relative mx-auto flex h-[min(78dvh,680px)] w-full max-w-md flex-col overflow-hidden rounded-2xl border border-white/5"
+      style={{
+        background:
+          "radial-gradient(60% 70% at 50% 20%, rgba(127,211,232,0.10), transparent 70%), linear-gradient(180deg, #04060e 0%, #080c1a 100%)",
+      }}
+    >
+      <SceneHUD
+        row={row}
+        mode={mode}
+        muted={muted}
+        onToggleMute={() => {
+          const next = !muted;
+          setMuted(next);
+          setMutePref(next);
         }}
-        className="relative mx-auto mt-6 flex w-full flex-1 items-start justify-center"
-      >
-        <div className="relative" style={{ transformStyle: "preserve-3d" }}>
-          <StartPlatform />
-          {Array.from({ length: 6 }).map((_, r) => (
-            <BridgeRow
-              key={r}
-              rowIndex={r}
-              distance={r - row}
-              leftState={r === row ? paneState(0) : r < row ? "safe" : "idle"}
-              rightState={r === row ? paneState(1) : r < row ? "safe" : "idle"}
-              onPickLeft={() => r === row && pick(0)}
-              onPickRight={() => r === row && pick(1)}
-              canTap={r === row && canJump && mode === "ready"}
-              reducedMotion={reduced}
-              shardCount={shardCount}
-            />
-          ))}
-          <FinishPlatform />
+      />
+
+      <AmbientStars reduced={reduced} />
+
+      <DepthHint row={row} />
+
+      {/* Current-row stage: two large, obviously tappable panes */}
+      <div className="relative z-10 mt-6 flex flex-1 flex-col items-center justify-center px-5">
+        <div className="mb-3 text-center text-[11px] uppercase tracking-widest text-[#8ea3c2]">
+          This is row {row + 1}. Tap the pane you trust.
         </div>
-      </motion.div>
+        <div className="flex items-center justify-center gap-4">
+          <GlassPane
+            side="left"
+            state={paneState(0)}
+            onTap={() => pick(0)}
+            disabled={!canJump || mode !== "ready"}
+            reducedMotion={reduced}
+            shardCount={shardCount}
+          />
+          <GlassPane
+            side="right"
+            state={paneState(1)}
+            onTap={() => pick(1)}
+            disabled={!canJump || mode !== "ready"}
+            reducedMotion={reduced}
+            shardCount={shardCount}
+          />
+        </div>
+
+        <ModeCaption mode={mode} />
+      </div>
 
       <RedVignette active={mode === "shatter"} reduced={reduced} />
-      <GlobalStyles />
 
       <SceneBottom
         selected={selected}
         canJump={canJump && mode === "ready"}
         onConfirm={confirm}
         onClear={() => setSelected(null)}
-        mode={mode}
       />
+
+      <GlobalStyles />
     </div>
   );
 }
 
-function BridgeRow({
-  rowIndex,
-  distance,
-  leftState,
-  rightState,
-  onPickLeft,
-  onPickRight,
-  canTap,
-  reducedMotion,
-  shardCount,
+function SceneHUD({
+  row,
+  mode,
+  muted,
+  onToggleMute,
 }: {
-  rowIndex: number;
-  distance: number; // distance from current row (negative = behind camera)
-  leftState: PaneState;
-  rightState: PaneState;
-  onPickLeft: () => void;
-  onPickRight: () => void;
-  canTap: boolean;
-  reducedMotion: boolean;
-  shardCount: number;
+  row: number;
+  mode: SceneModeKind;
+  muted: boolean;
+  onToggleMute: () => void;
 }) {
-  // Rows farther away are more faded and blurred
-  const far = Math.max(0, distance);
-  const opacity = Math.max(0.35, 1 - far * 0.09);
-  const blur = Math.min(2, far * 0.3);
+  const roleLabel = mode === "crossed" ? "You crossed" : mode === "shatter" ? "You fell" : "You are jumping";
   return (
-    <div
-      className="absolute left-1/2 top-0 flex -translate-x-1/2 items-center gap-2"
-      style={{
-        transform: `translateZ(${-rowIndex * 120}px)`,
-        opacity,
-        filter: `blur(${blur}px)`,
-      }}
-    >
-      <GlassPane side="left" state={leftState} onTap={onPickLeft} disabled={!canTap} reducedMotion={reducedMotion} shardCount={shardCount} />
-      <GlassPane side="right" state={rightState} onTap={onPickRight} disabled={!canTap} reducedMotion={reducedMotion} shardCount={shardCount} />
-    </div>
-  );
-}
-
-function StartPlatform() {
-  return (
-    <div
-      className="absolute left-1/2 -translate-x-1/2"
-      style={{
-        transform: "translateZ(120px) translateY(140px)",
-        width: 300,
-        height: 60,
-        background: "linear-gradient(180deg, rgba(127,211,232,0.12), rgba(127,211,232,0))",
-        borderTop: "1px solid rgba(191,243,255,0.5)",
-      }}
-    />
-  );
-}
-
-function FinishPlatform() {
-  return (
-    <div
-      className="absolute left-1/2 -translate-x-1/2 text-center"
-      style={{
-        transform: `translateZ(${-6 * 120 - 60}px)`,
-        width: 300,
-      }}
-    >
-      <div
-        className="mx-auto h-[60px] rounded-md"
-        style={{
-          background:
-            "linear-gradient(180deg, rgba(127,240,170,0.15), rgba(127,240,170,0))",
-          boxShadow: "inset 0 1px 0 rgba(127,240,170,0.8)",
-        }}
-      />
-      <div className="mt-1 text-[11px] font-medium tracking-widest text-[#7ff0aa]">FINISH</div>
-    </div>
-  );
-}
-
-function SceneHUD({ row, muted, onToggleMute }: { row: number; muted: boolean; onToggleMute: () => void }) {
-  return (
-    <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex justify-between p-3 text-[11px]">
-      <span className="pointer-events-auto rounded-full border border-white/15 bg-black/40 px-3 py-1 backdrop-blur">
-        Row {row + 1} / 6
+    <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex items-center justify-between p-3 text-[11px]">
+      <span className="pointer-events-auto rounded-full border border-white/15 bg-black/50 px-3 py-1 backdrop-blur">
+        Row {Math.min(row + 1, 6)} / 6
       </span>
-      <div className="pointer-events-auto flex gap-2">
-        <span className="rounded-full border border-white/15 bg-black/40 px-3 py-1 backdrop-blur">You are jumping</span>
+      <div className="pointer-events-auto flex items-center gap-2">
+        <span className="rounded-full border border-white/15 bg-black/50 px-3 py-1 backdrop-blur">{roleLabel}</span>
         <button
           onClick={onToggleMute}
           aria-label={muted ? "Unmute" : "Mute"}
-          className="h-7 min-w-[28px] rounded-full border border-white/15 bg-black/40 px-2 backdrop-blur"
+          className="h-7 min-w-[32px] rounded-full border border-white/15 bg-black/50 px-2 backdrop-blur"
         >
           {muted ? "🔇" : "🔊"}
         </button>
@@ -287,59 +186,117 @@ function SceneHUD({ row, muted, onToggleMute }: { row: number; muted: boolean; o
   );
 }
 
+// Depth hint: five small pane-shadow bands receding upward so the bridge still
+// reads as a 3D corridor without blocking the click targets.
+function DepthHint({ row }: { row: number }) {
+  const total = 6;
+  const remaining = Math.max(0, total - row - 1);
+  return (
+    <div className="pointer-events-none absolute inset-x-0 top-[70px] z-0 flex justify-center">
+      <div className="flex w-full max-w-sm flex-col items-center gap-2">
+        {Array.from({ length: remaining }).map((_, i) => {
+          const scale = 0.78 - i * 0.06;
+          const opacity = Math.max(0.08, 0.32 - i * 0.055);
+          return (
+            <div
+              key={i}
+              style={{ transform: `scale(${Math.max(0.3, scale)})`, opacity }}
+              className="flex gap-3"
+            >
+              <span className="h-10 w-28 rounded-md border border-white/10 bg-[rgba(127,211,232,0.08)]" />
+              <span className="h-10 w-28 rounded-md border border-white/10 bg-[rgba(127,211,232,0.08)]" />
+            </div>
+          );
+        })}
+        {row >= 6 - 1 ? (
+          <div className="mt-2 text-center text-[10px] font-medium tracking-widest text-[#7ff0aa]">
+            ▲ FINISH
+          </div>
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
+function ModeCaption({ mode }: { mode: SceneModeKind }) {
+  const text =
+    mode === "deciding"
+      ? "The glass is deciding…"
+      : mode === "safe"
+      ? "Safe. Moving forward."
+      : mode === "shatter"
+      ? "The pane shattered."
+      : mode === "crossed"
+      ? "You crossed the bridge."
+      : mode === "ready"
+      ? ""
+      : "Waiting…";
+  return (
+    <AnimatePresence mode="wait">
+      {text ? (
+        <motion.div
+          key={text}
+          initial={{ opacity: 0, y: 6 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.2 }}
+          className="mt-5 text-center text-[13px] text-[#eaf1ff]"
+        >
+          {text}
+        </motion.div>
+      ) : null}
+    </AnimatePresence>
+  );
+}
+
 function SceneBottom({
   selected,
   canJump,
   onConfirm,
   onClear,
-  mode,
 }: {
   selected: 0 | 1 | null;
   canJump: boolean;
   onConfirm: () => void;
   onClear: () => void;
-  mode: SceneMode["kind"];
 }) {
-  const msg =
-    mode === "deciding" ? "The glass is deciding…" : mode === "shatter" ? "The pane shattered." : mode === "crossed" ? "You crossed." : "Who do you trust?";
   return (
-    <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 flex flex-col gap-2 p-3">
-      <div className="pointer-events-auto rounded-xl border border-white/10 bg-black/50 px-3 py-2 text-center text-[13px] text-[#eaf1ff] backdrop-blur">
-        {msg}
+    <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 flex flex-col gap-2 p-3">
+      <div className="pointer-events-auto rounded-xl border border-white/10 bg-black/60 px-3 py-2 text-center text-[13px] text-[#eaf1ff] backdrop-blur">
+        Who do you trust?
       </div>
-      {canJump ? (
-        <div className="pointer-events-auto flex gap-2">
-          <button
-            onClick={onClear}
-            disabled={selected === null}
-            className="h-11 flex-1 rounded-md border border-white/10 bg-white/5 text-sm disabled:opacity-40"
-          >
-            Clear
-          </button>
-          <button
-            onClick={onConfirm}
-            disabled={selected === null}
-            className="h-11 flex-[2] rounded-md bg-[#7fd3e8] text-sm font-medium text-[#04060e] disabled:opacity-40"
-          >
-            {selected === null ? "Tap a pane" : `Jump ${selected === 0 ? "LEFT" : "RIGHT"}`}
-          </button>
-        </div>
-      ) : null}
+      <div className="pointer-events-auto flex gap-2">
+        <button
+          onClick={onClear}
+          disabled={selected === null}
+          className="h-11 flex-1 rounded-md border border-white/10 bg-white/5 text-sm disabled:opacity-40"
+        >
+          Clear
+        </button>
+        <button
+          onClick={onConfirm}
+          disabled={selected === null || !canJump}
+          className="h-11 flex-[2] rounded-md bg-[#7fd3e8] text-sm font-medium text-[#04060e] disabled:opacity-40"
+        >
+          {selected === null ? "Tap a pane" : `Jump ${selected === 0 ? "LEFT" : "RIGHT"}`}
+        </button>
+      </div>
     </div>
   );
 }
 
-function AmbientStars() {
+function AmbientStars({ reduced }: { reduced: boolean }) {
+  if (reduced) return null;
   return (
     <div className="pointer-events-none absolute inset-0 overflow-hidden">
-      {Array.from({ length: 18 }).map((_, i) => (
+      {Array.from({ length: 22 }).map((_, i) => (
         <span
           key={i}
           className="absolute h-[2px] w-[2px] rounded-full bg-white/60"
           style={{
             left: `${(i * 97) % 100}%`,
-            top: `${(i * 31) % 50}%`,
-            opacity: 0.25 + (i % 5) * 0.08,
+            top: `${(i * 31) % 55}%`,
+            opacity: 0.2 + (i % 5) * 0.08,
           }}
         />
       ))}
@@ -352,12 +309,10 @@ function RedVignette({ active, reduced }: { active: boolean; reduced: boolean })
   return (
     <motion.div
       initial={{ opacity: 0 }}
-      animate={{ opacity: reduced ? 0.4 : 0.7 }}
+      animate={{ opacity: reduced ? 0.45 : 0.7 }}
       transition={{ duration: 0.4 }}
-      className="pointer-events-none absolute inset-0"
-      style={{
-        boxShadow: "inset 0 0 120px 20px rgba(255,77,94,0.6)",
-      }}
+      className="pointer-events-none absolute inset-0 z-10"
+      style={{ boxShadow: "inset 0 0 120px 20px rgba(255,77,94,0.6)" }}
     />
   );
 }
