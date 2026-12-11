@@ -13,7 +13,7 @@ Built on Zama's FHEVM for the Zama Developer Program, Season 5 (Confidential Gam
 - Play: **https://shatter-glass-bridge.netlify.app** (phone first, desktop too)
 - No install, no faucet: sign in with a passkey and every on-chain move is gas-sponsored.
 
-> Not audited, endorsed or operated by Zama. Testnet only.
+> This project is not audited, endorsed or operated by Zama. Use at your own risk.
 
 <p align="center">
   <img src="docs/media/title.jpeg" alt="Title screen on mobile: SHATTER wordmark split white and red, Practice and On-chain tabs, big PLAY button, and a live counter of sealed bridges on Amoy." width="320" />

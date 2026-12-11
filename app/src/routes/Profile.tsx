@@ -108,6 +108,10 @@ export default function Profile() {
           <div className="text-sm text-frost-dim">crossed alive</div>
         </section>
       </div>
+
+      <p className="mt-4 text-center text-xs leading-relaxed text-frost-faint">
+        This project is not audited, endorsed or operated by Zama. Use at your own risk.
+      </p>
     </Page>
   )
 }
