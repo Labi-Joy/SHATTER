@@ -1,5 +1,7 @@
 # Shatter
 
+![Shatter: cross the glass with your crew. One of them wants you dead.](docs/media/banner.jpeg)
+
 Cross a glass bridge together. Anyone can lie to you.
 
 Four players stand at the edge of an eight-step glass bridge. Every step has a left and a right pane: one holds, one shatters. Each player has seen the safe side of two steps, and nobody knows who saw which. Before each step, anyone can shout a side. Then everyone jumps at once, in secret. Nobody is dealt a role: whoever bluffs (calls a pane they never saw) or lies (calls their own pane wrong) is an imposter, so a match can have several imposters, or none.
@@ -13,7 +15,13 @@ Built on Zama's FHEVM for the Zama Developer Program, Season 5 (Confidential Gam
 
 > Not audited, endorsed or operated by Zama. Testnet only.
 
+<p align="center">
+  <img src="docs/media/title.jpeg" alt="Title screen on mobile: SHATTER wordmark split white and red, Practice and On-chain tabs, big PLAY button, and a live counter of sealed bridges on Amoy." width="320" />
+</p>
+
 ## Why it needs FHE
+
+![In-app explainer: four cards covering Connect & Play, 2 Revealed Panes per Player, Trust or Betray, and Verified On-Chain Randomness, with a shot of two glowing green safe panes on the bridge.](docs/media/how-to-play.jpeg)
 
 On a transparent chain the game cannot exist: anyone could read the bridge from storage and walk across.
 
@@ -29,11 +37,19 @@ The contract computes on these values without decrypting them: each player's pan
 
 ## Fairness
 
+<p align="center">
+  <img src="docs/media/outcome.jpeg" alt="End screen: IMPOSTER REVEALED. The crew got across. Four robots shown (You, Ash, Vex, Nova), the sentence The imposter: you, payout +25, final score 8 of 8, 4 crossed and 0 fell." width="320" />
+</p>
+
 - **Randomness is on-chain.** The bridge, which bots plan to lie and the seating of knowledge come from `FHE.randEuint8` inside the transaction that starts the match. Nobody, including the deployer, chooses or sees them.
 - **Results are proven.** Each step's result and the final bluff mask are publicly decrypted by Zama's KMS and posted with a proof; `reveal` and `finish` check it with `FHE.checkSignatures` against the stored handle. A forged value or a replayed proof is rejected (tested).
 - **Anyone can settle.** `reveal`, `finish` and the turn-timer `resolve` are permissionless, so a stalled player can't freeze a room.
 
 ## How a match runs on-chain
+
+<p align="center">
+  <img src="docs/media/shattered.jpeg" alt="Dramatic end screen after falling through a pane: SHATTERED! You've been eliminated, with a cracked glass overlay covering the screen." width="320" />
+</p>
 
 ```
 playSolo / start         deal: encrypted bridge, pairs → each player's info byte, ACL'd to them; which bots lie
