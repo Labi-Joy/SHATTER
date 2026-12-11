@@ -1,0 +1,122 @@
+@import "tailwindcss";
+@import "@fontsource/barlow/400.css";
+@import "@fontsource/barlow/500.css";
+@import "@fontsource/barlow/600.css";
+@import "@fontsource/barlow-condensed/600.css";
+@import "@fontsource/barlow-condensed/700.css";
+
+@theme {
+  --font-sans: "Barlow", system-ui, sans-serif;
+  --font-display: "Barlow Condensed", "Barlow", sans-serif;
+
+  --color-void: #05070a;
+  --color-panel: #0c1117;
+  --color-panel-2: #131b23;
+  --color-line: #22303c;
+  --color-frost: #e8f2f8;
+  --color-frost-dim: #b4c6d3;
+  --color-frost-faint: #8297a7;
+  --color-glass: #4fe3f0;
+  --color-glass-ink: #03252a;
+  --color-blood: #ff3b4e;
+  --color-blood-ink: #2a0508;
+  --color-gold: #f5c24c;
+  --color-safe: #3ddc84;
+
+  --radius-ctl: 6px;
+  --radius-panel: 10px;
+}
+
+@layer base {
+  html {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    background: var(--color-void);
+    color: var(--color-frost);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  @media (max-width: 639px) {
+    html { font-size: 93.75%; }
+  }
+  html[data-text="large"] { font-size: 112.5%; }
+  html, body { height: 100%; }
+  body { margin: 0; min-height: 100vh; min-height: 100dvh; overscroll-behavior: none; }
+  #root { min-height: 100vh; min-height: 100dvh; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--color-glass); outline-offset: 2px; }
+}
+
+@layer components {
+  /* Full-screen layers follow the dynamic viewport, so phone toolbars never cover them. */
+  .screen {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 100vh;
+    height: 100dvh;
+  }
+
+  /* Angular HUD frames: top-left and bottom-right corners cut, one size per depth. */
+  .cut { --c: 8px; clip-path: polygon(var(--c) 0, 100% 0, 100% calc(100% - var(--c)), calc(100% - var(--c)) 100%, 0 100%, 0 var(--c)); }
+  .cut-lg { --c: 16px; }
+  .cut-sm { --c: 5px; }
+
+  /* Every panel is a neon-edged frame (see .hud); red marks danger. */
+  .panel {
+    --c: 16px;
+    --edge: rgb(79 227 240 / 0.6);
+    --fill: var(--color-panel);
+    position: relative;
+    isolation: isolate;
+    background: var(--edge);
+    clip-path: polygon(var(--c) 0, 100% 0, 100% calc(100% - var(--c)), calc(100% - var(--c)) 100%, 0 100%, 0 var(--c));
+  }
+  .panel::before {
+    content: "";
+    position: absolute;
+    inset: 1.5px;
+    z-index: -1;
+    background: var(--fill);
+    clip-path: polygon(calc(var(--c) - 0.6px) 0, 100% 0, 100% calc(100% - var(--c) + 0.6px), calc(100% - var(--c) + 0.6px) 100%, 0 100%, 0 calc(var(--c) - 0.6px));
+  }
+  .panel.danger { --edge: rgb(255 59 78 / 0.75); }
+  .field { background: rgb(255 255 255 / 0.05); --c: 6px; clip-path: polygon(var(--c) 0, 100% 0, 100% calc(100% - var(--c)), calc(100% - var(--c)) 100%, 0 100%, 0 var(--c)); }
+  /* Neon-edged frame from the reference screens: a thin edge that follows the cut corners. */
+  .hud {
+    --c: 14px;
+    --edge: var(--color-glass);
+    --fill: var(--color-panel);
+    position: relative;
+    isolation: isolate;
+    background: var(--edge);
+    clip-path: polygon(var(--c) 0, 100% 0, 100% calc(100% - var(--c)), calc(100% - var(--c)) 100%, 0 100%, 0 var(--c));
+  }
+  .hud::before {
+    content: "";
+    position: absolute;
+    inset: 1.5px;
+    z-index: -1;
+    background: var(--fill);
+    clip-path: polygon(calc(var(--c) - 0.6px) 0, 100% 0, 100% calc(100% - var(--c) + 0.6px), calc(100% - var(--c) + 0.6px) 100%, 0 100%, 0 calc(var(--c) - 0.6px));
+  }
+  .hud-red { --edge: var(--color-blood); }
+  .hud-dim { --edge: #1f4a52; }
+  .hud-green { --edge: var(--color-safe); }
+  .hud-sm { --c: 8px; }
+  .glow { filter: drop-shadow(0 0 8px rgb(79 227 240 / 0.35)); }
+  .glow-red { filter: drop-shadow(0 0 10px rgb(255 59 78 / 0.4)); }
+  .title { font-family: var(--font-display); font-weight: 700; text-transform: uppercase; letter-spacing: 0.02em; }
+
+  /* Jump plates point the way they send you. */
+  .plate-left { clip-path: polygon(18px 0, 100% 0, 100% 100%, 18px 100%, 0 50%); }
+  .plate-right { clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 50%, calc(100% - 18px) 100%, 0 100%); }
+  .num { font-variant-numeric: tabular-nums; }
+  .display { font-family: var(--font-display); letter-spacing: 0.01em; }
+  .over-world { text-shadow: 0 1px 2px #000e, 0 0 14px #05070ad9; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; transition-duration: 1ms !important; }
+}
