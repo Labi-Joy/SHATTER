@@ -1,0 +1,14 @@
+node_modules
+dist
+.env
+.env.*
+!.env.example
+.netlify
+.impeccable
+.DS_Store
+*.log
+
+# Hardhat build output
+contracts/artifacts
+contracts/cache
+contracts/types
