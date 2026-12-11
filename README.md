@@ -21,7 +21,9 @@ Built on Zama's FHEVM for the Zama Developer Program, Season 5 (Confidential Gam
 
 ## Why it needs FHE
 
-![In-app explainer: four cards covering Connect & Play, 2 Revealed Panes per Player, Trust or Betray, and Verified On-Chain Randomness, with a shot of two glowing green safe panes on the bridge.](docs/media/how-to-play.jpeg)
+<p align="center">
+  <img src="docs/media/how-to-play.jpeg" alt="In-app explainer: four cards covering Connect & Play, 2 Revealed Panes per Player, Trust or Betray, and Verified On-Chain Randomness, with a shot of two glowing green safe panes on the bridge." width="320" />
+</p>
 
 On a transparent chain the game cannot exist: anyone could read the bridge from storage and walk across.
 
