@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://shatter-glass-bridge.netlify.app/sitemap.xml
