@@ -10,6 +10,7 @@ Built on Zama's FHEVM for the Zama Developer Program, Season 5 (Confidential Gam
 
 - Polygon Amoy: [`0x1f70A29194EbC3d7d70F0d9a59Bd839F789180Ae`](https://amoy.polygonscan.com/address/0x1f70A29194EbC3d7d70F0d9a59Bd839F789180Ae#code) (verified on [Sourcify](https://sourcify.dev/server/repo-ui/80002/0x1f70A29194EbC3d7d70F0d9a59Bd839F789180Ae))
 - Ethereum Sepolia: [`0x4b868753Bf7A8Bf0987dAC0B5d97dB0D2Dcf7EdC`](https://sepolia.etherscan.io/address/0x4b868753Bf7A8Bf0987dAC0B5d97dB0D2Dcf7EdC) (verified on [Sourcify](https://sourcify.dev/server/repo-ui/11155111/0x4b868753Bf7A8Bf0987dAC0B5d97dB0D2Dcf7EdC))
+- See a finalised round on-chain: [`finish` tx on Amoy](https://amoy.polygonscan.com/tx/0x7463810102138424a2fd0281fb7ad90d31919d0850d6ad2de39ca20fb947ba21). The logs contain the `Finished` and `StepResolved` events, which hold the cleartext safe side of every step and the imposter mask, verified against Zama's KMS signatures.
 - Play: **https://shatter-glass-bridge.netlify.app** (phone first, desktop too)
 - No install, no faucet: sign in with a passkey and every on-chain move is gas-sponsored.
 
