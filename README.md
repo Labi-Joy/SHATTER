@@ -41,7 +41,7 @@ The contract computes on these values without decrypting them: each player's pan
 ## Fairness
 
 <p align="center">
-  <img src="docs/media/outcome.jpeg" alt="End screen: IMPOSTER REVEALED. The crew got across. Four robots shown (You, Ash, Vex, Nova), the sentence The imposter: you, payout +25, final score 8 of 8, 4 crossed and 0 fell." width="320" />
+  <img src="docs/media/fairness.jpeg" alt="End screen: IMPOSTER REVEALED — SHATTERED. The imposter was Rook, who crossed with no honest player and takes the pot. Payout +20 coins, 7 of 8 steps cleared, 1 crossed and 3 fell. A Verified on-chain badge sits above a View transaction link." width="320" />
 </p>
 
 - **Randomness is on-chain.** The bridge, which bots plan to lie and the seating of knowledge come from `FHE.randEuint8` inside the transaction that starts the match. Nobody, including the deployer, chooses or sees them.
