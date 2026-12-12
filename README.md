@@ -17,7 +17,7 @@ Built on Zama's FHEVM for the Zama Developer Program, Season 5 (Confidential Gam
 > This project is not audited, endorsed or operated by Zama. Use at your own risk.
 
 <p align="center">
-  <img src="docs/media/title.jpeg" alt="Title screen on mobile: SHATTER wordmark split white and red, Practice and On-chain tabs, big PLAY button, and a live counter of sealed bridges on Amoy." width="320" />
+  <img src="docs/media/lobby.jpeg" alt="Live lobby on mobile: SHATTER wordmark split white and red, 3D glass bridge receding into the dark, Practice and On-chain tabs, big PLAY button, and a live counter of rooms opened on Amoy." width="320" />
 </p>
 
 ## Why it needs FHE
