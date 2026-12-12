@@ -145,6 +145,23 @@ The world is low-poly and built for phones: 83 draw calls and 13.7k triangles pe
 
 ## Credits
 
+**Built on the Zama Protocol.** The game would not be possible without their FHE stack. Specifically:
+
+- [`@fhevm/solidity`](https://docs.zama.ai/protocol/solidity-guides) for the encrypted types, operations, ACL and KMS signature checks used throughout `Shatter.sol`.
+- [`@fhevm/hardhat-plugin-v3`](https://docs.zama.ai/protocol) for FHE-aware compile, test and task tooling.
+- [`@fhevm/sdk`](https://docs.zama.ai/protocol/relayer-sdk-guides) for encrypted-input packing and user-decrypt in tests and scripts.
+- Zama's KMS and the public [relayer](https://docs.zama.ai/protocol/relayer-sdk-guides) on Sepolia and Amoy, which sign the step results and the final bluff mask so the contract can verify them with `FHE.checkSignatures`.
+
+Thanks to the Zama team for running Season 5: Confidential Gaming and for keeping the testnet relayer open.
+
+**Infrastructure**
+
+- [Pimlico](https://pimlico.io) for ERC-4337 bundler and paymaster: lets players sign in with a passkey and skip wallet popups.
+- [Polygon Amoy](https://amoy.polygonscan.com) and [Ethereum Sepolia](https://sepolia.etherscan.io) as the two public testnets the game runs on.
+- [Netlify](https://www.netlify.com) for hosting and the Edge function that proxies Pimlico.
+
+**Assets**
+
 - Robot model: "RobotExpressive" by Tomás Laulhé (Quaternius), modifications by Don McCurdy. CC0 1.0.
 - Fonts: Barlow and Barlow Condensed by Jeremy Tribby (OFL).
 - Icons: Lucide (ISC).
